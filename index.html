@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pH e Solubilidade de Sais de Bario</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #5f6b76;
+      --line: #cdd6df;
+      --panel: #f8fafc;
+      --water-acid: #f6cfd2;
+      --water-neutral: #d7edf7;
+      --water-basic: #d9ead3;
+      --barium: #f5f1e8;
+      --barium-edge: #cbc3b1;
+      --accent: #2563eb;
+      --danger: #b42318;
+      --ok: #28765b;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #eef3f8;
+      color: var(--ink);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    header {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3vw, 2.6rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 850px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 18px;
+      margin-bottom: 22px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(27, 46, 71, 0.08);
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .ph-value {
+      min-width: 68px;
+      text-align: right;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .button-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid #aebaca;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    button:hover,
+    button:focus-visible {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .beakers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(280px, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .experiment {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+      padding: 18px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(27, 46, 71, 0.08);
+    }
+
+    .experiment h2 {
+      margin: 0;
+      font-size: 1.28rem;
+      line-height: 1.2;
+    }
+
+    .formula {
+      display: inline-block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .visual-area {
+      display: grid;
+      grid-template-columns: minmax(145px, 240px) minmax(160px, 1fr);
+      gap: 16px;
+      align-items: center;
+    }
+
+    .beaker-wrap {
+      display: grid;
+      place-items: center;
+      min-height: 320px;
+    }
+
+    .beaker {
+      position: relative;
+      width: min(210px, 100%);
+      height: 290px;
+      border: 6px solid #66788a;
+      border-top: 0;
+      border-radius: 0 0 36px 36px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .beaker::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -8px;
+      right: -8px;
+      height: 8px;
+      border: 6px solid #66788a;
+      border-bottom: 0;
+      border-radius: 14px 14px 0 0;
+      background: white;
+      z-index: 5;
+    }
+
+    .water {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 78%;
+      background: var(--water-neutral);
+      transition: background 350ms ease;
+    }
+
+    .water::before {
+      content: "";
+      position: absolute;
+      left: -20%;
+      top: -10px;
+      width: 140%;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .precipitate {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 64%;
+      border-radius: 54% 46% 0 0 / 13% 16% 0 0;
+      background:
+        radial-gradient(circle at 16% 22%, rgba(255,255,255,0.95) 0 2px, transparent 3px),
+        radial-gradient(circle at 42% 28%, rgba(255,255,255,0.8) 0 2px, transparent 3px),
+        radial-gradient(circle at 68% 18%, rgba(255,255,255,0.9) 0 2px, transparent 3px),
+        radial-gradient(circle at 82% 36%, rgba(255,255,255,0.7) 0 2px, transparent 3px),
+        linear-gradient(180deg, #fbfaf6, var(--barium));
+      border-top: 2px solid var(--barium-edge);
+      box-shadow: inset 0 8px 18px rgba(99, 89, 72, 0.12);
+      transition: height 500ms ease, opacity 500ms ease;
+    }
+
+    .ions {
+      position: absolute;
+      inset: 24% 8% 10%;
+      pointer-events: none;
+    }
+
+    .ion {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #245277;
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.75;
+      transition: opacity 350ms ease;
+    }
+
+    .ion:nth-child(1) { left: 12%; top: 16%; }
+    .ion:nth-child(2) { left: 55%; top: 8%; }
+    .ion:nth-child(3) { left: 36%; top: 36%; }
+    .ion:nth-child(4) { left: 68%; top: 54%; }
+    .ion:nth-child(5) { left: 16%; top: 64%; }
+
+    .readout {
+      display: grid;
+      gap: 12px;
+    }
+
+    .meter {
+      display: grid;
+      gap: 8px;
+    }
+
+    .meter-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .meter-track {
+      height: 16px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e6ebf1;
+      border: 1px solid #d1d9e4;
+    }
+
+    .meter-fill {
+      width: 64%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #9fb7d5, #f6f1df);
+      transition: width 500ms ease;
+    }
+
+    .status {
+      min-height: 98px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid #dce3eb;
+      line-height: 1.42;
+    }
+
+    .equation {
+      padding: 12px;
+      border-left: 4px solid var(--accent);
+      background: #f5f8ff;
+      color: #1c365f;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .explanation {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.48;
+    }
+
+    .legend {
+      margin-top: 20px;
+      padding: 16px 18px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .legend strong {
+      color: var(--ink);
+    }
+
+    @media (max-width: 880px) {
+      .beakers,
+      .controls,
+      .visual-area {
+        grid-template-columns: 1fr;
+      }
+
+      .button-row {
+        justify-content: stretch;
+      }
+
+      button {
+        flex: 1 1 100px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      main {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      .experiment,
+      .controls,
+      .legend {
+        padding: 14px;
+      }
+
+      .beaker-wrap {
+        min-height: 280px;
+      }
+
+      .beaker {
+        height: 252px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Efeito do pH no equilibrio de solubilidade</h1>
+      <p class="subtitle">
+        Compare dois sais pouco soluveis de bario em recipientes separados. Ao mudar o pH, observe como o carbonato de bario reage fortemente em meio acido, enquanto o sulfato de bario quase nao e afetado.
+      </p>
+    </header>
+
+    <section class="controls" aria-label="Controle de pH">
+      <div>
+        <label class="control-label" for="ph">
+          <span>Controle de pH da solucao</span>
+          <span class="ph-value" id="phValue">pH 7.0</span>
+        </label>
+        <input id="ph" type="range" min="1" max="14" step="0.1" value="7" aria-describedby="phHint">
+        <p class="explanation" id="phHint">Use o controle para deixar a solucao acida, neutra ou basica.</p>
+      </div>
+      <div class="button-row">
+        <button type="button" data-ph="2">Acido</button>
+        <button type="button" data-ph="7">Neutro</button>
+        <button type="button" data-ph="12">Basico</button>
+      </div>
+    </section>
+
+    <section class="beakers">
+      <article class="experiment" id="carbonate">
+        <div>
+          <h2>Recipiente 1: Carbonato de bario</h2>
+          <span class="formula">BaCO3(s) ⇌ Ba2+(aq) + CO3^2-(aq)</span>
+        </div>
+
+        <div class="visual-area">
+          <div class="beaker-wrap">
+            <div class="beaker" aria-label="Recipiente com carbonato de bario">
+              <div class="water"></div>
+              <div class="ions" aria-hidden="true">
+                <span class="ion">Ba2+</span>
+                <span class="ion">CO3</span>
+                <span class="ion">HCO3</span>
+                <span class="ion">Ba2+</span>
+                <span class="ion">CO2</span>
+              </div>
+              <div class="precipitate"></div>
+            </div>
+          </div>
+
+          <div class="readout">
+            <div class="meter">
+              <div class="meter-title">
+                <span>Precipitado visivel</span>
+                <span class="percent">64%</span>
+              </div>
+              <div class="meter-track"><div class="meter-fill"></div></div>
+            </div>
+            <div class="status"></div>
+            <div class="equation">CO3^2- + H+ ⇌ HCO3- ⇌ H2CO3 ⇌ CO2 + H2O</div>
+          </div>
+        </div>
+
+        <p class="explanation">
+          Em pH baixo, H+ consome CO3^2-. Pelo principio de Le Chatelier, o equilibrio desloca para dissolver mais BaCO3, diminuindo o precipitado.
+        </p>
+      </article>
+
+      <article class="experiment" id="sulfate">
+        <div>
+          <h2>Recipiente 2: Sulfato de bario</h2>
+          <span class="formula">BaSO4(s) ⇌ Ba2+(aq) + SO4^2-(aq)</span>
+        </div>
+
+        <div class="visual-area">
+          <div class="beaker-wrap">
+            <div class="beaker" aria-label="Recipiente com sulfato de bario">
+              <div class="water"></div>
+              <div class="ions" aria-hidden="true">
+                <span class="ion">Ba2+</span>
+                <span class="ion">SO4</span>
+                <span class="ion">Ba2+</span>
+                <span class="ion">SO4</span>
+                <span class="ion">H+</span>
+              </div>
+              <div class="precipitate"></div>
+            </div>
+          </div>
+
+          <div class="readout">
+            <div class="meter">
+              <div class="meter-title">
+                <span>Precipitado visivel</span>
+                <span class="percent">82%</span>
+              </div>
+              <div class="meter-track"><div class="meter-fill"></div></div>
+            </div>
+            <div class="status"></div>
+            <div class="equation">SO4^2- recebe H+ muito menos que CO3^2- nessas condicoes.</div>
+          </div>
+        </div>
+
+        <p class="explanation">
+          O BaSO4 tem Kps muito pequeno e o ion sulfato nao e removido pelo acido com a mesma intensidade que o carbonato. Por isso, o precipitado quase permanece.
+        </p>
+      </article>
+    </section>
+
+    <section class="legend">
+      <strong>Resumo:</strong> acidificar dissolve bem mais BaCO3 porque remove CO3^2- da solucao. Para BaSO4, a variacao de pH tem efeito pequeno nesta simulacao didatica, entao o solido continua praticamente no fundo.
+    </section>
+  </main>
+
+  <script>
+    const phInput = document.querySelector("#ph");
+    const phValue = document.querySelector("#phValue");
+    const buttons = document.querySelectorAll("button[data-ph]");
+
+    const experiments = {
+      carbonate: {
+        root: document.querySelector("#carbonate"),
+        amount(ph) {
+          if (ph < 3) return 6;
+          if (ph < 5) return 18 + (ph - 3) * 13;
+          if (ph < 7) return 44 + (ph - 5) * 10;
+          if (ph < 10) return 64 + (ph - 7) * 6;
+          return Math.min(88, 82 + (ph - 10) * 1.5);
+        },
+        status(ph, amount) {
+          if (ph < 5) {
+            return "Meio acido: ha muito H+. O carbonato e transformado em bicarbonato, acido carbonico e CO2. O equilibrio tenta repor CO3^2-, entao mais BaCO3(s) dissolve.";
+          }
+          if (ph <= 8) {
+            return "Perto do neutro: parte do solido permanece no fundo. O equilibrio ainda permite algum Ba2+ e CO3^2- dissolvidos.";
+          }
+          return "Meio basico: ha pouco H+ disponivel para consumir CO3^2-. O precipitado de BaCO3 permanece ou aumenta ligeiramente.";
+        }
+      },
+      sulfate: {
+        root: document.querySelector("#sulfate"),
+        amount(ph) {
+          if (ph < 2.5) return 68;
+          if (ph < 6) return 74 + (ph - 2.5) * 2;
+          if (ph <= 10) return 81;
+          return 82;
+        },
+        status(ph, amount) {
+          if (ph < 4) {
+            return "Mesmo em meio acido, o BaSO4 continua muito pouco soluvel. Pode haver pequena dissolucao, mas o precipitado quase nao muda.";
+          }
+          if (ph <= 8) {
+            return "Perto do neutro: o BaSO4 permanece fortemente precipitado, pois seu Kps e muito baixo.";
+          }
+          return "Meio basico: o sulfato nao e removido de forma relevante. O precipitado de BaSO4 continua praticamente constante.";
+        }
+      }
+    };
+
+    function waterColor(ph) {
+      if (ph < 6.5) return "var(--water-acid)";
+      if (ph > 7.5) return "var(--water-basic)";
+      return "var(--water-neutral)";
+    }
+
+    function updateSimulation() {
+      const ph = Number(phInput.value);
+      phValue.textContent = `pH ${ph.toFixed(1)}`;
+
+      Object.values(experiments).forEach((exp) => {
+        const amount = Math.round(exp.amount(ph));
+        const precipitate = exp.root.querySelector(".precipitate");
+        const fill = exp.root.querySelector(".meter-fill");
+        const percent = exp.root.querySelector(".percent");
+        const status = exp.root.querySelector(".status");
+        const water = exp.root.querySelector(".water");
+        const ions = exp.root.querySelectorAll(".ion");
+
+        precipitate.style.height = `${amount}%`;
+        precipitate.style.opacity = amount < 10 ? 0.5 : 1;
+        fill.style.width = `${amount}%`;
+        percent.textContent = `${amount}%`;
+        status.textContent = exp.status(ph, amount);
+        water.style.background = waterColor(ph);
+
+        const ionOpacity = Math.max(0.25, 1 - amount / 120);
+        ions.forEach((ion) => {
+          ion.style.opacity = ionOpacity.toFixed(2);
+        });
+      });
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        phInput.value = button.dataset.ph;
+        updateSimulation();
+      });
+    });
+
+    phInput.addEventListener("input", updateSimulation);
+    updateSimulation();
+  </script>
+</body>
+</html>
